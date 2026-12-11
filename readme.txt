@@ -4,7 +4,7 @@ Tags: gift voucher, gift card, amelia, woocommerce, coupon
 Requires at least: 6.0
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -21,6 +21,7 @@ Gift Vouchers for Amelia bridges WooCommerce and the Amelia booking plugin so yo
   * service: 100% discount, restricted to that service;
   * event: a fixed amount worth one place, restricted to that event (every date of a recurring event).
 * The code(s) are emailed to the buyer, added to the admin "New order" email, and stored on the order.
+* Optionally, a printable gift voucher (image) is attached to the buyer email. Use your own branded background, text position and colours, and preview it from the settings.
 
 The recipient books the service or event in Amelia and enters the code: it covers the full price of the service, or one place of the event (extra places are paid). Amelia natively enforces expiry, single-use and the service/event restriction.
 
@@ -69,9 +70,14 @@ No. Only the plugin's own option is removed. Products, the vouchers page and gen
 1. Admin: pick the Amelia services to sell as gift vouchers.
 2. The email a buyer receives, containing the gift code.
 
+== Upgrade Notice ==
+
+= 1.2.0 =
+New "Vouchers never expire" option and custom voucher branding. With the bundled background, the voucher title is now drawn in your site language, so it looks slightly different from 1.1.0.
+
 == Changelog ==
 
-= Unreleased =
+= 1.2.0 =
 * New: "Vouchers never expire" option. No expiry date on the Amelia coupon, in the emails or on the printable voucher (useful where the law forbids gift card expiry, e.g. Ontario).
 * New: custom printable voucher branding: your own background image, text position and text colours, with a preview button.
 * Fix: the "Service" and "Gift code" labels on the printable voucher are now translatable (they were always in French).

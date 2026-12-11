@@ -1,7 +1,7 @@
 # French translation for Gift Vouchers for Amelia.
 msgid ""
 msgstr ""
-"Project-Id-Version: Gift Vouchers for Amelia 1.1.0\n"
+"Project-Id-Version: Gift Vouchers for Amelia 1.2.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/gift-vouchers-for-"
 "amelia\n"
 "POT-Creation-Date: 2026-12-11T09:55:33+00:00\n"
