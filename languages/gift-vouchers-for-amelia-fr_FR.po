@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Gift Vouchers for Amelia 1.1.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/gift-vouchers-for-"
 "amelia\n"
-"POT-Creation-Date: 2026-11-16T09:34:57+00:00\n"
+"POT-Creation-Date: 2026-12-11T09:42:57+00:00\n"
 "Language: fr_FR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -228,6 +228,15 @@ msgstr "Impossible de créer la catégorie des bons cadeaux."
 #: includes/class-gvfa-sync.php:251
 msgid "Failed to save the product for #%1$d (%2$s)."
 msgstr "Échec de l’enregistrement du produit pour #%1$d (%2$s)."
+
+#. translators: %s: service or event name, printed on the voucher.
+#: includes/class-gvfa-voucher-image.php:65
+msgid "Service: %s"
+msgstr "Prestation : %s"
+
+#: includes/class-gvfa-voucher-image.php:67
+msgid "GIFT CODE"
+msgstr "CODE CADEAU"
 
 #: includes/class-gvfa-vouchers.php:77 includes/class-gvfa-vouchers.php:92
 msgid "Gift vouchers generated"

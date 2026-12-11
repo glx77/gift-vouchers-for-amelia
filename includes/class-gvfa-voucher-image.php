@@ -61,8 +61,10 @@ class GVFA_Voucher_Image {
 		$expiry = isset( $data['expires_display'] ) ? (string) $data['expires_display'] : '';
 
 		// --- Prestation + code ---
-		$this->center( $img, $fb, 24 * $k, (int) ( $h * 0.445 ), $cx, $dark, 'Prestation : ' . $data['prestation'] );
-		$this->center( $img, $fm, 17 * $k, (int) ( $h * 0.496 ), $cx, $gold, 'C O D E   C A D E A U' );
+		/* translators: %s: service or event name, printed on the voucher. */
+		$title = sprintf( __( 'Service: %s', 'gift-vouchers-for-amelia' ), $data['prestation'] );
+		$this->center( $img, $fb, $this->fit( $fb, 24 * $k, $title, $maxw ), (int) ( $h * 0.445 ), $cx, $dark, $title );
+		$this->center( $img, $fm, 17 * $k, (int) ( $h * 0.496 ), $cx, $gold, $this->spaced( __( 'GIFT CODE', 'gift-vouchers-for-amelia' ) ) );
 
 		$code = (string) $data['code'];
 		$cw   = $this->text_w( $fb, 30 * $k, $code );
@@ -170,6 +172,42 @@ class GVFA_Voucher_Image {
 	private function text_w( $font, $size, $text ) {
 		$box = imagettfbbox( $size, 0, $font, $text );
 		return (int) ( $box[2] - $box[0] );
+	}
+
+	/**
+	 * Font size that keeps $text on one line within $max px (shrinks only,
+	 * down to 60% of the requested size).
+	 *
+	 * @param string $font Font file.
+	 * @param float  $size Requested font size.
+	 * @param string $text Text.
+	 * @param int    $max  Available width in pixels.
+	 * @return float
+	 */
+	private function fit( $font, $size, $text, $max ) {
+		$width = $this->text_w( $font, $size, $text );
+
+		if ( $width <= $max || $width <= 0 ) {
+			return $size;
+		}
+
+		return max( $size * 0.6, $size * $max / $width );
+	}
+
+	/**
+	 * Letter-spaced label: "GIFT CODE" -> "G I F T   C O D E".
+	 *
+	 * @param string $label Label.
+	 * @return string
+	 */
+	private function spaced( $label ) {
+		$words = preg_split( '/\s+/u', trim( $label ) );
+
+		foreach ( $words as $i => $word ) {
+			$words[ $i ] = implode( ' ', (array) preg_split( '//u', $word, -1, PREG_SPLIT_NO_EMPTY ) );
+		}
+
+		return implode( '   ', $words );
 	}
 
 	/**

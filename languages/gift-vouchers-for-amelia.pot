@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-16T09:34:57+00:00\n"
+"POT-Creation-Date: 2026-12-11T09:42:57+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.6.0\n"
 "X-Domain: gift-vouchers-for-amelia\n"
@@ -197,6 +197,15 @@ msgstr ""
 #. translators: 1: Amelia service or event ID, 2: its name.
 #: includes/class-gvfa-sync.php:251
 msgid "Failed to save the product for #%1$d (%2$s)."
+msgstr ""
+
+#. translators: %s: service or event name, printed on the voucher.
+#: includes/class-gvfa-voucher-image.php:65
+msgid "Service: %s"
+msgstr ""
+
+#: includes/class-gvfa-voucher-image.php:67
+msgid "GIFT CODE"
 msgstr ""
 
 #: includes/class-gvfa-vouchers.php:77
