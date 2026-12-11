@@ -17,7 +17,7 @@ For each purchased voucher, the plugin creates an Amelia coupon:
    • event:   fixed deduction worth one place, restricted to
               every occurrence of that event series
    • single use (limit = 1)
-   • expires after N months (default 6)
+   • expires after N months (default 6), or never ("Vouchers never expire" setting)
         │
         ▼
 Code emailed to the buyer  +  added to the admin "New order" email  +  saved on the order
@@ -36,7 +36,7 @@ Amelia natively enforces the expiry date, the single-use limit (it counts the bo
 - **Recurring events**: Amelia stores one `amelia_events` row per occurrence (`parentId` = first occurrence) and checks the coupon against the booked occurrence, so the coupon is linked to every row of the series in `amelia_coupons_to_events`. A product maps to the series root ID (`_amelia_event_id` meta).
 - Only events with an approved, visible occurrence that has not ended are listed. Published products of events that drop out of that list are set to draft on the next save.
 - Voucher products are **virtual** and **sold individually** (quantity locked to 1, enforced server-side via the `woocommerce_is_sold_individually` filter).
-- Amelia stores/compares coupon dates in **UTC**; the plugin writes `expirationDate` in UTC and leaves `startDate` null (valid immediately).
+- Amelia stores/compares coupon dates in **UTC**; the plugin writes `expirationDate` in UTC (or NULL when vouchers never expire — Amelia treats NULL as no expiry) and leaves `startDate` null (valid immediately).
 
 ## Requirements
 
@@ -62,6 +62,7 @@ Amelia natively enforces the expiry date, the single-use limit (it counts the bo
 All settings live under **WooCommerce → Gift Vouchers**:
 
 - **Validity (months)** — how long a generated code stays valid after purchase.
+- **Vouchers never expire** — no expiry date on the coupon, in the emails or on the printable voucher (for jurisdictions such as Ontario where gift cards may not expire). Only affects codes generated afterwards.
 - **Booking page URL** — the link included in the buyer email so the recipient can redeem the code.
 - **Service checklist** — checked = a published voucher product exists; unchecking sets the product back to *draft* (reversible, non-destructive).
 
@@ -70,11 +71,19 @@ All settings live under **WooCommerce → Gift Vouchers**:
 | Filter | Default | Description |
 |---|---|---|
 | `gvfa_code_prefix` | `GIFT-` | Prefix used for generated coupon codes. |
-| `gvfa_voucher_background` | bundled JPG | Path to the printable-voucher background image (JPEG or PNG). |
+| `gvfa_voucher_background` | background chosen in the settings, else bundled JPG | Path to the printable-voucher background image (JPEG, PNG or WebP). Overrides the setting. |
 
 ### Printable voucher
 
-When enabled (WooCommerce → Gift Vouchers), a gold gift-voucher **image** is generated per code (GD, over the bundled background in `assets/`) and attached to the buyer email. The message and footer are editable in the settings; use `{months}` in the message for the validity duration. Requires the PHP GD extension with FreeType.
+When enabled (WooCommerce → Gift Vouchers), a gold gift-voucher **image** is generated per code (GD, over the bundled background in `assets/`) and attached to the buyer email. The message and footer are editable in the settings; use `{months}` in the message for the validity duration and `{expiry}` for the expiry date. When vouchers never expire, paragraphs containing either placeholder are left out. Requires the PHP GD extension with FreeType.
+
+Branding, in the same settings:
+- **Voucher background**: any image from the media library (JPEG, PNG or WebP, landscape, ideally ≥ 1500 × 1060 px). Transparency is flattened onto white. The design should include its own logo/title and leave a clear area from about 45% of the height down, where the text is printed.
+- **Text position**: left, centre or right part of the image (right fits the bundled design).
+- **Text colours**: main (service name, code) and accent (labels, message, footer, code frame). The code box is a pale tint of the accent colour; the code switches to dark grey if the main colour is too light to read on it.
+- **Preview the voucher**: opens a sample voucher rendered with the saved settings.
+
+With the bundled background, the title ("Gift Voucher", translated) is drawn in Great Vibes (SIL OFL, `assets/fonts/GreatVibes-OFL.txt`); a custom background is expected to carry its own title. The default message is translatable and the default footer is empty.
 
 ## Development
 
