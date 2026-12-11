@@ -345,13 +345,13 @@ class GVFA_Admin {
 
 		check_admin_referer( 'gvfa_preview_voucher' );
 
-		$months = max( 1, (int) GVFA_Plugin::get_setting( 'validity_months' ) );
+		$months = GVFA_Plugin::validity_months(); // 0 = never expires.
 		$file   = ( new GVFA_Voucher_Image() )->generate(
 			array(
 				'prestation'      => __( 'Sample service', 'gift-vouchers-for-amelia' ),
 				'code'            => 'GIFT-ABCD-1234',
 				'months'          => $months,
-				'expires_display' => wp_date( 'd/m/Y', strtotime( "+{$months} months" ) ),
+				'expires_display' => $months ? wp_date( 'd/m/Y', strtotime( "+{$months} months" ) ) : '',
 			)
 		);
 
