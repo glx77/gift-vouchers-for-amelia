@@ -21,7 +21,7 @@ class GVFA_Voucher_Image {
 	/**
 	 * Generate the voucher image for one code.
 	 *
-	 * @param array $data { prestation:string, code:string, months:int, expires_display:string }
+	 * @param array $data { prestation:string, code:string, months:int (0 = never expires), expires_display:string }
 	 * @return string|null Absolute file path of the JPEG, or null on failure.
 	 */
 	public function generate( $data ) {
@@ -57,7 +57,7 @@ class GVFA_Voucher_Image {
 		$cx   = (int) ( $w * 0.6146 );
 		$maxw = (int) ( $w * 0.571 );
 
-		$months = max( 1, (int) ( $data['months'] ?? 6 ) );
+		$months = max( 0, (int) ( $data['months'] ?? 6 ) );
 		$expiry = isset( $data['expires_display'] ) ? (string) $data['expires_display'] : '';
 
 		// --- Prestation + code ---
@@ -73,6 +73,13 @@ class GVFA_Voucher_Image {
 
 		// --- Message (from settings, {months}/{expiry} placeholders) ---
 		$message = (string) GVFA_Plugin::get_setting( 'voucher_message' );
+
+		// Never expires: drop the paragraphs that talk about validity, so
+		// the voucher shows no duration or date.
+		if ( 0 === $months ) {
+			$message = $this->strip_expiry_paragraphs( $message );
+		}
+
 		$message = strtr(
 			$message,
 			array(
@@ -130,6 +137,25 @@ class GVFA_Voucher_Image {
 		imagedestroy( $img );
 
 		return $ok ? $file : null;
+	}
+
+	/**
+	 * Remove every paragraph (line) mentioning {months} or {expiry}.
+	 *
+	 * @param string $message Voucher message from the settings.
+	 * @return string
+	 */
+	private function strip_expiry_paragraphs( $message ) {
+		$kept = array();
+
+		foreach ( preg_split( '/\r\n|\r|\n/', $message ) as $line ) {
+			if ( false === strpos( $line, '{months}' ) && false === strpos( $line, '{expiry}' ) ) {
+				$kept[] = $line;
+			}
+		}
+
+		// Collapse the blank lines left behind by a removed paragraph.
+		return trim( (string) preg_replace( '/\n{3,}/', "\n\n", implode( "\n", $kept ) ) );
 	}
 
 	/**

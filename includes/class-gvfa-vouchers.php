@@ -4,7 +4,8 @@
  * the buyer with the code(s).
  *
  * A voucher = an Amelia coupon, single use (limit = 1), expiring after N
- * months, restricted to one service or one event series:
+ * months (or never, if the "no expiry" setting is on), restricted to one
+ * service or one event series:
  *  - service: 100% discount;
  *  - event: fixed deduction worth one place. Amelia multiplies the event
  *    price by the number of persons booked, so a 100% discount would make
@@ -76,29 +77,24 @@ class GVFA_Vouchers {
 		if ( $plain_text ) {
 			echo "\n\n" . esc_html__( 'Gift vouchers generated', 'gift-vouchers-for-amelia' ) . "\n";
 			foreach ( $codes as $c ) {
-				echo esc_html(
-					sprintf(
-						/* translators: 1: service name, 2: voucher code, 3: expiry date. */
-						__( '- %1$s: %2$s (expires on %3$s)', 'gift-vouchers-for-amelia' ),
-						$c['product_name'] ?? '',
-						$c['code'] ?? '',
-						$c['expires_display'] ?? ''
-					)
-				) . "\n";
+				echo '- ' . esc_html( self::describe( $c, ': ' ) ) . "\n";
 			}
 			return;
 		}
+
+		$has_expiry = self::any_expiry( $codes );
 
 		echo '<h2>' . esc_html__( 'Gift vouchers generated', 'gift-vouchers-for-amelia' ) . '</h2>';
 		echo '<table cellspacing="0" cellpadding="6" style="width:100%;border:1px solid #eee;margin-bottom:20px;">';
 		echo '<tr><th style="text-align:left;border:1px solid #eee;">' . esc_html__( 'Service', 'gift-vouchers-for-amelia' ) . '</th>'
 			. '<th style="text-align:left;border:1px solid #eee;">' . esc_html__( 'Code', 'gift-vouchers-for-amelia' ) . '</th>'
-			. '<th style="text-align:left;border:1px solid #eee;">' . esc_html__( 'Expires on', 'gift-vouchers-for-amelia' ) . '</th></tr>';
+			. ( $has_expiry ? '<th style="text-align:left;border:1px solid #eee;">' . esc_html__( 'Expires on', 'gift-vouchers-for-amelia' ) . '</th>' : '' )
+			. '</tr>';
 		foreach ( $codes as $c ) {
 			echo '<tr>'
 				. '<td style="border:1px solid #eee;">' . esc_html( $c['product_name'] ?? '' ) . '</td>'
 				. '<td style="border:1px solid #eee;font-family:monospace;"><strong>' . esc_html( $c['code'] ?? '' ) . '</strong></td>'
-				. '<td style="border:1px solid #eee;">' . esc_html( $c['expires_display'] ?? '' ) . '</td>'
+				. ( $has_expiry ? '<td style="border:1px solid #eee;">' . esc_html( self::expiry_label( $c ) ) . '</td>' : '' )
 				. '</tr>';
 		}
 		echo '</table>';
@@ -131,7 +127,7 @@ class GVFA_Vouchers {
 			return; // Already processed.
 		}
 
-		$months    = max( 1, (int) GVFA_Plugin::get_setting( 'validity_months' ) );
+		$months    = GVFA_Plugin::validity_months(); // 0 = never expires.
 		$generated = array();
 
 		foreach ( $order->get_items() as $item ) {
@@ -179,13 +175,7 @@ class GVFA_Vouchers {
 
 		$lines = array_map(
 			function ( $c ) {
-				return sprintf(
-					/* translators: 1: service name, 2: voucher code, 3: expiry date. */
-					__( '%1$s → %2$s (expires on %3$s)', 'gift-vouchers-for-amelia' ),
-					$c['product_name'],
-					$c['code'],
-					$c['expires_display']
-				);
+				return self::describe( $c, ' → ' );
 			},
 			$generated
 		);
@@ -200,7 +190,7 @@ class GVFA_Vouchers {
 	 *
 	 * @param string $type      'service' or 'event'.
 	 * @param int    $entity_id Amelia service ID or event series (root) ID.
-	 * @param int    $months
+	 * @param int    $months    Validity in months; 0 = the coupon never expires.
 	 * @param float  $value     Event only: amount deducted (one place).
 	 * @return array{code:string, expires:string, expires_display:string, coupon_id:int}|null
 	 */
@@ -215,7 +205,10 @@ class GVFA_Vouchers {
 		// must store them in UTC too. startDate is left NULL: a gift voucher is
 		// valid from the moment of purchase, which also avoids any timezone edge
 		// case on the "not started yet" filter.
-		$exp = ( new DateTime( 'now', new DateTimeZone( 'UTC' ) ) )->modify( "+{$months} months" );
+		// A NULL expirationDate is supported natively by Amelia (no expiry).
+		$exp = $months > 0
+			? ( new DateTime( 'now', new DateTimeZone( 'UTC' ) ) )->modify( "+{$months} months" )
+			: null;
 
 		$code = $this->unique_code();
 
@@ -232,7 +225,7 @@ class GVFA_Vouchers {
 				'notificationInterval'  => 0,
 				'notificationRecurring' => 0,
 				'startDate'             => null,
-				'expirationDate'        => $exp->format( 'Y-m-d H:i:s' ),
+				'expirationDate'        => $exp ? $exp->format( 'Y-m-d H:i:s' ) : null,
 				'allServices'           => 0,
 				'allEvents'             => 0,
 				'allPackages'           => 0,
@@ -270,10 +263,10 @@ class GVFA_Vouchers {
 		return array(
 			'code'            => $code,
 			'coupon_id'       => $coupon_id,
-			'expires'         => $exp->format( 'Y-m-d H:i:s' ),
+			'expires'         => $exp ? $exp->format( 'Y-m-d H:i:s' ) : '',
 			// Amelia enforces expiry against the calendar date of expirationDate
-			// (floored to 23:59:59), so display that exact date.
-			'expires_display' => $exp->format( 'd/m/Y' ),
+			// (floored to 23:59:59), so display that exact date. Empty = never.
+			'expires_display' => $exp ? $exp->format( 'd/m/Y' ) : '',
 		);
 	}
 
@@ -342,12 +335,14 @@ class GVFA_Vouchers {
 		$booking_url = GVFA_Plugin::get_setting( 'booking_url' );
 		$first_name  = $order->get_billing_first_name();
 
+		$has_expiry = self::any_expiry( $vouchers );
+
 		$rows = '';
 		foreach ( $vouchers as $v ) {
 			$rows .= '<tr>'
 				. '<td style="padding:8px 12px;border:1px solid #eee;">' . esc_html( $v['product_name'] ) . '</td>'
 				. '<td style="padding:8px 12px;border:1px solid #eee;font-family:monospace;font-size:16px;"><strong>' . esc_html( $v['code'] ) . '</strong></td>'
-				. '<td style="padding:8px 12px;border:1px solid #eee;">' . esc_html( $v['expires_display'] ) . '</td>'
+				. ( $has_expiry ? '<td style="padding:8px 12px;border:1px solid #eee;">' . esc_html( self::expiry_label( $v ) ) . '</td>' : '' )
 				. '</tr>';
 		}
 
@@ -368,7 +363,8 @@ class GVFA_Vouchers {
 			. '<table style="border-collapse:collapse;margin:16px 0;">'
 			. '<tr><th style="padding:8px 12px;border:1px solid #eee;text-align:left;">' . esc_html__( 'Service', 'gift-vouchers-for-amelia' ) . '</th>'
 			. '<th style="padding:8px 12px;border:1px solid #eee;text-align:left;">' . esc_html__( 'Code', 'gift-vouchers-for-amelia' ) . '</th>'
-			. '<th style="padding:8px 12px;border:1px solid #eee;text-align:left;">' . esc_html__( 'Valid until', 'gift-vouchers-for-amelia' ) . '</th></tr>'
+			. ( $has_expiry ? '<th style="padding:8px 12px;border:1px solid #eee;text-align:left;">' . esc_html__( 'Valid until', 'gift-vouchers-for-amelia' ) . '</th>' : '' )
+			. '</tr>'
 			. $rows
 			. '</table>'
 			. '<p>' . wp_kses_post( $how_to ) . '</p>'
@@ -400,7 +396,6 @@ class GVFA_Vouchers {
 		}
 
 		$generator = new GVFA_Voucher_Image();
-		$months    = max( 1, (int) GVFA_Plugin::get_setting( 'validity_months' ) );
 		$files     = array();
 
 		foreach ( $vouchers as $v ) {
@@ -408,7 +403,9 @@ class GVFA_Vouchers {
 				array(
 					'prestation'      => $v['product_name'] ?? '',
 					'code'            => $v['code'] ?? '',
-					'months'          => $months,
+					// Derived from the voucher itself, not the current setting:
+					// no expiry date = never expires.
+					'months'          => empty( $v['expires_display'] ) ? 0 : max( 1, (int) GVFA_Plugin::get_setting( 'validity_months' ) ),
 					'expires_display' => $v['expires_display'] ?? '',
 				)
 			);
@@ -464,14 +461,66 @@ class GVFA_Vouchers {
 				esc_html( $c['product_name'] ?? '' ),
 				esc_html( $c['code'] ?? '' ),
 				esc_html(
-					sprintf(
-						/* translators: %s: expiry date. */
-						__( 'Expires on %s', 'gift-vouchers-for-amelia' ),
-						$c['expires_display'] ?? ''
-					)
+					empty( $c['expires_display'] )
+						? __( 'Never expires', 'gift-vouchers-for-amelia' )
+						: sprintf(
+							/* translators: %s: expiry date. */
+							__( 'Expires on %s', 'gift-vouchers-for-amelia' ),
+							$c['expires_display']
+						)
 				)
 			);
 		}
 		echo '</ul>';
+	}
+
+	// -- Expiry display helpers ----------------------------------------------
+
+	/**
+	 * Whether at least one voucher has an expiry date (decides whether the
+	 * expiry column is shown at all).
+	 *
+	 * @param array $vouchers
+	 * @return bool
+	 */
+	private static function any_expiry( $vouchers ) {
+		foreach ( $vouchers as $v ) {
+			if ( ! empty( $v['expires_display'] ) ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * @param array $v Voucher data.
+	 * @return string Expiry date, or "No expiry".
+	 */
+	private static function expiry_label( $v ) {
+		return empty( $v['expires_display'] )
+			? __( 'No expiry', 'gift-vouchers-for-amelia' )
+			: $v['expires_display'];
+	}
+
+	/**
+	 * One-line text description of a voucher: "Service<sep>CODE (expires on …)".
+	 *
+	 * @param array  $c   Voucher data.
+	 * @param string $sep Separator between service name and code.
+	 * @return string
+	 */
+	private static function describe( $c, $sep ) {
+		$line = ( $c['product_name'] ?? '' ) . $sep . ( $c['code'] ?? '' );
+
+		if ( empty( $c['expires_display'] ) ) {
+			return $line;
+		}
+
+		return $line . ' ' . sprintf(
+			/* translators: %s: expiry date. */
+			__( '(expires on %s)', 'gift-vouchers-for-amelia' ),
+			$c['expires_display']
+		);
 	}
 }

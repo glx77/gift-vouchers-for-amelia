@@ -44,6 +44,7 @@ class GVFA_Admin {
 
 		$settings = array(
 			'validity_months' => max( 1, absint( wp_unslash( $_POST['validity_months'] ?? 6 ) ) ),
+			'no_expiry'       => isset( $_POST['no_expiry'] ) ? 1 : 0,
 			'booking_url'     => esc_url_raw( wp_unslash( $_POST['booking_url'] ?? '' ) ),
 			'voucher_attach'  => isset( $_POST['voucher_attach'] ) ? 1 : 0,
 			'voucher_message' => sanitize_textarea_field( wp_unslash( $_POST['voucher_message'] ?? '' ) ),
@@ -143,7 +144,12 @@ class GVFA_Admin {
 
 		echo '<tr><th scope="row"><label for="gvfa_validity">' . esc_html__( 'Validity duration (months)', 'gift-vouchers-for-amelia' ) . '</label></th>';
 		echo '<td><input name="validity_months" id="gvfa_validity" type="number" min="1" step="1" value="' . esc_attr( (string) $settings['validity_months'] ) . '" class="small-text"> '
-			. '<p class="description">' . esc_html__( 'How long a voucher stays valid after purchase (default: 6 months).', 'gift-vouchers-for-amelia' ) . '</p></td></tr>';
+			. '<p class="description">' . esc_html__( 'How long a voucher stays valid after purchase (default: 6 months).', 'gift-vouchers-for-amelia' ) . '</p>'
+			. '<p><label><input type="checkbox" name="no_expiry" id="gvfa_no_expiry" value="1" ' . checked( ! empty( $settings['no_expiry'] ), true, false ) . '> '
+			. esc_html__( 'Vouchers never expire', 'gift-vouchers-for-amelia' ) . '</label></p>'
+			. '<p class="description">' . esc_html__( 'No expiry date is set on the Amelia coupon, and none is shown in the emails or on the voucher. Some laws require it (e.g. Ontario). Only applies to vouchers generated from now on.', 'gift-vouchers-for-amelia' ) . '</p>'
+			. '<script>(function(){var c=document.getElementById("gvfa_no_expiry"),m=document.getElementById("gvfa_validity");function t(){m.readOnly=c.checked;}c.addEventListener("change",t);t();})();</script>'
+			. '</td></tr>';
 
 		echo '<tr><th scope="row"><label for="gvfa_booking">' . esc_html__( 'Booking page', 'gift-vouchers-for-amelia' ) . '</label></th>';
 		echo '<td><input name="booking_url" id="gvfa_booking" type="url" value="' . esc_attr( $settings['booking_url'] ) . '" class="regular-text"> '
@@ -155,7 +161,7 @@ class GVFA_Admin {
 
 		echo '<tr><th scope="row"><label for="gvfa_voucher_message">' . esc_html__( 'Voucher message', 'gift-vouchers-for-amelia' ) . '</label></th>';
 		echo '<td><textarea name="voucher_message" id="gvfa_voucher_message" rows="6" class="large-text">' . esc_textarea( $settings['voucher_message'] ) . '</textarea>'
-			. '<p class="description">' . esc_html__( 'Text printed on the voucher. Use {months} for the validity duration.', 'gift-vouchers-for-amelia' ) . '</p></td></tr>';
+			. '<p class="description">' . esc_html__( 'Text printed on the voucher. Use {months} for the validity duration and {expiry} for the expiry date. When vouchers never expire, paragraphs containing these placeholders are left out.', 'gift-vouchers-for-amelia' ) . '</p></td></tr>';
 
 		echo '<tr><th scope="row"><label for="gvfa_voucher_contact">' . esc_html__( 'Voucher footer / contact', 'gift-vouchers-for-amelia' ) . '</label></th>';
 		echo '<td><textarea name="voucher_contact" id="gvfa_voucher_contact" rows="2" class="large-text">' . esc_textarea( $settings['voucher_contact'] ) . '</textarea></td></tr>';
