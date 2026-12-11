@@ -77,7 +77,7 @@ class GVFA_Voucher_Image {
 		// Never expires: drop the paragraphs that talk about validity, so
 		// the voucher shows no duration or date.
 		if ( 0 === $months ) {
-			$message = $this->strip_expiry_paragraphs( $message );
+			$message = self::strip_expiry_paragraphs( $message );
 		}
 
 		$message = strtr(
@@ -145,7 +145,7 @@ class GVFA_Voucher_Image {
 	 * @param string $message Voucher message from the settings.
 	 * @return string
 	 */
-	private function strip_expiry_paragraphs( $message ) {
+	public static function strip_expiry_paragraphs( $message ) {
 		$kept = array();
 
 		foreach ( preg_split( '/\r\n|\r|\n/', $message ) as $line ) {
@@ -156,6 +156,29 @@ class GVFA_Voucher_Image {
 
 		// Collapse the blank lines left behind by a removed paragraph.
 		return trim( (string) preg_replace( '/\n{3,}/', "\n\n", implode( "\n", $kept ) ) );
+	}
+
+	/**
+	 * Lines that still talk about validity once the placeholder paragraphs are
+	 * removed, i.e. a duration or date typed by hand ("Valable 3 mois…").
+	 * Those would stay on a voucher that never expires.
+	 *
+	 * @param string $message Voucher message from the settings.
+	 * @return string[]
+	 */
+	public static function hardcoded_expiry_lines( $message ) {
+		$found = array();
+
+		foreach ( preg_split( '/\r\n|\r|\n/', self::strip_expiry_paragraphs( $message ) ) as $line ) {
+			$line = trim( $line );
+
+			// FR + EN: valable, validité, valid, expire, expiry, expiration.
+			if ( '' !== $line && preg_match( '/valab|validit|\bvalid\b|expir/iu', $line ) ) {
+				$found[] = $line;
+			}
+		}
+
+		return $found;
 	}
 
 	/**

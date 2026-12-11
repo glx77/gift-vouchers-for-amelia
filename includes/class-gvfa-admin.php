@@ -131,6 +131,22 @@ class GVFA_Admin {
 			}
 		}
 
+		if ( ! empty( $settings['no_expiry'] ) && ! empty( $settings['voucher_attach'] ) ) {
+			$hardcoded = GVFA_Voucher_Image::hardcoded_expiry_lines( $settings['voucher_message'] );
+
+			if ( $hardcoded ) {
+				echo '<div class="notice notice-warning"><p>'
+					. esc_html__( 'Vouchers are set to never expire, but the voucher message still mentions a validity period typed by hand. These lines will be printed on the voucher:', 'gift-vouchers-for-amelia' )
+					. '</p><ul style="list-style:disc;margin-left:2em;">';
+				foreach ( $hardcoded as $line ) {
+					echo '<li><em>' . esc_html( $line ) . '</em></li>';
+				}
+				echo '</ul><p>'
+					. esc_html__( 'Remove them from the voucher message, or replace the duration with {months} so they are left out automatically.', 'gift-vouchers-for-amelia' )
+					. '</p></div>';
+			}
+		}
+
 		if ( ! $amelia_ok ) {
 			echo '<div class="notice notice-error"><p>' . esc_html__( 'The Amelia tables were not found. The plugin will not be able to generate coupons.', 'gift-vouchers-for-amelia' ) . '</p></div>';
 		}
