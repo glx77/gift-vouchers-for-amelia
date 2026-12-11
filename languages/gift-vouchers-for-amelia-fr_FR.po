@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Gift Vouchers for Amelia 1.1.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/gift-vouchers-for-"
 "amelia\n"
-"POT-Creation-Date: 2026-12-11T09:46:06+00:00\n"
+"POT-Creation-Date: 2026-12-11T09:50:59+00:00\n"
 "Language: fr_FR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -43,8 +43,8 @@ msgid "Use this image"
 msgstr "Utiliser cette image"
 
 #: includes/class-gvfa-admin.php:70 includes/class-gvfa-admin.php:71
-#: includes/class-gvfa-admin.php:156 includes/class-gvfa-plugin.php:116
-#: includes/class-gvfa-plugin.php:128 includes/class-gvfa-sync.php:343
+#: includes/class-gvfa-admin.php:156 includes/class-gvfa-plugin.php:126
+#: includes/class-gvfa-plugin.php:138 includes/class-gvfa-sync.php:343
 #: includes/class-gvfa-vouchers.php:434
 msgid "Gift Vouchers"
 msgstr "Bons cadeaux"
@@ -297,7 +297,25 @@ msgstr "Brouillon"
 msgid "Not created"
 msgstr "Non créé"
 
-#: includes/class-gvfa-plugin.php:144
+#: includes/class-gvfa-plugin.php:66
+msgid "A gift experience, chosen just for you."
+msgstr "Une expérience offerte, choisie rien que pour vous."
+
+#. translators: {months} is a placeholder replaced with the validity duration; keep it as is.
+#: includes/class-gvfa-plugin.php:68
+msgid "Valid for {months} months from the date of purchase."
+msgstr "Valable {months} mois à compter de la date d'achat."
+
+#: includes/class-gvfa-plugin.php:69
+msgid "Book online and enter the gift code when booking."
+msgstr ""
+"Réservation en ligne en renseignant le code cadeau lors de la réservation."
+
+#: includes/class-gvfa-plugin.php:70
+msgid "This gift voucher is non-refundable and cannot be exchanged for cash."
+msgstr "Bon cadeau non remboursable et non échangeable."
+
+#: includes/class-gvfa-plugin.php:154
 msgid ""
 "<strong>Gift Vouchers for Amelia</strong> requires WooCommerce to be active."
 msgstr ""
@@ -318,13 +336,17 @@ msgid "Failed to save the product for #%1$d (%2$s)."
 msgstr "Échec de l’enregistrement du produit pour #%1$d (%2$s)."
 
 #. translators: %s: service or event name, printed on the voucher.
-#: includes/class-gvfa-voucher-image.php:97
+#: includes/class-gvfa-voucher-image.php:103
 msgid "Service: %s"
 msgstr "Prestation : %s"
 
-#: includes/class-gvfa-voucher-image.php:99
+#: includes/class-gvfa-voucher-image.php:105
 msgid "GIFT CODE"
 msgstr "CODE CADEAU"
+
+#: includes/class-gvfa-voucher-image.php:195
+msgid "Gift Voucher"
+msgstr "Bon Cadeau"
 
 #: includes/class-gvfa-vouchers.php:77 includes/class-gvfa-vouchers.php:92
 msgid "Gift vouchers generated"

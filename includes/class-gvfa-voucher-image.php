@@ -80,6 +80,12 @@ class GVFA_Voucher_Image {
 		$boxbg = imagecolorallocate( $img, $box_rgb[0], $box_rgb[1], $box_rgb[2] );
 		$codec = imagecolorallocate( $img, $code_rgb[0], $code_rgb[1], $code_rgb[2] );
 
+		// The bundled background has no baked-in title: draw it, translated.
+		// A custom background carries its own title.
+		if ( self::default_background() === $bg ) {
+			$this->draw_title( $img, $w, $h, $k, $accent_rgb );
+		}
+
 		$fb = $assets . 'fonts/Poppins-Bold.ttf';
 		$fs = $assets . 'fonts/Poppins-SemiBold.ttf';
 		$fm = $assets . 'fonts/Poppins-Medium.ttf';
@@ -167,12 +173,81 @@ class GVFA_Voucher_Image {
 	}
 
 	/**
+	 * @return string Absolute path of the bundled background (no title on it).
+	 */
+	public static function default_background() {
+		return dirname( __DIR__ ) . '/assets/voucher-bg.jpg';
+	}
+
+	/**
+	 * Draw the translated title ("Gift Voucher" / "Bon Cadeau") in the top
+	 * right area of the bundled background, in a script font with a soft
+	 * shadow, on two staggered lines when it has several words.
+	 *
+	 * @param \GdImage $img        Image.
+	 * @param int      $w          Image width.
+	 * @param int      $h          Image height.
+	 * @param float    $k          Scale factor from the reference layout.
+	 * @param int[]    $accent_rgb Title colour.
+	 */
+	private function draw_title( $img, $w, $h, $k, $accent_rgb ) {
+		$font  = dirname( __DIR__ ) . '/assets/fonts/GreatVibes-Regular.ttf';
+		$words = preg_split( '/\s+/u', trim( __( 'Gift Voucher', 'gift-vouchers-for-amelia' ) ) );
+
+		if ( ! $words || '' === $words[0] ) {
+			return;
+		}
+
+		$shadow_rgb = array_map(
+			function ( $c ) {
+				return (int) round( 255 - ( 255 - $c ) * 0.35 );
+			},
+			$accent_rgb
+		);
+		$color      = imagecolorallocate( $img, $accent_rgb[0], $accent_rgb[1], $accent_rgb[2] );
+		$shadow     = imagecolorallocate( $img, $shadow_rgb[0], $shadow_rgb[1], $shadow_rgb[2] );
+		$offset     = (int) max( 2, 6 * $k );
+
+		// Lines: { text, centre x, baseline y, font size, clear area min x,
+		// max x } as ratios of the image size. The clear area sits between
+		// the diagonal ribbon (further right near the top) and the leaves.
+		if ( count( $words ) > 1 ) {
+			$half  = (int) ceil( count( $words ) / 2 );
+			$lines = array(
+				array( implode( ' ', array_slice( $words, 0, $half ) ), 0.562, 0.227, 160 * $k, 0.46, 0.82 ),
+				array( implode( ' ', array_slice( $words, $half ) ), 0.729, 0.374, 115 * $k, 0.40, 0.92 ),
+			);
+		} else {
+			$lines = array( array( $words[0], 0.62, 0.30, 150 * $k, 0.43, 0.81 ) );
+		}
+
+		foreach ( $lines as $line ) {
+			list( $text, $x_ratio, $y_ratio, $size, $min_ratio, $max_ratio ) = $line;
+
+			$min   = $w * $min_ratio;
+			$max   = $w * $max_ratio;
+			$width = $this->text_w( $font, $size, $text );
+
+			// Shrink to fit the clear area, then slide inside it.
+			if ( $width > $max - $min && $width > 0 ) {
+				$size  = $size * ( $max - $min ) / $width;
+				$width = $this->text_w( $font, $size, $text );
+			}
+
+			$cx = (int) min( max( $w * $x_ratio, $min + $width / 2 ), $max - $width / 2 );
+			$y  = (int) ( $h * $y_ratio );
+			$this->center( $img, $font, $size, $y + $offset, $cx + $offset, $shadow, $text );
+			$this->center( $img, $font, $size, $y, $cx, $color, $text );
+		}
+	}
+
+	/**
 	 * Background image: the one chosen in the settings, or the bundled one.
 	 *
 	 * @return string Absolute file path.
 	 */
 	public static function background_file() {
-		$default = dirname( __DIR__ ) . '/assets/voucher-bg.jpg';
+		$default = self::default_background();
 		$id      = (int) GVFA_Plugin::get_setting( 'voucher_bg_id' );
 
 		if ( $id && wp_attachment_is_image( $id ) ) {

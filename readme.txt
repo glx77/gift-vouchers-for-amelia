@@ -70,6 +70,8 @@ No. Only the plugin's own option is removed. Products, the vouchers page and gen
 = Unreleased =
 * New: custom printable voucher branding: your own background image, text position and text colours, with a preview button.
 * Fix: the "Service" and "Gift code" labels on the printable voucher are now translatable (they were always in French).
+* Fix: the default voucher background no longer has "Bon Cadeau" baked into the image; the title is drawn in the site language ("Gift Voucher" in English).
+* Fix: neutral, translatable default voucher message and an empty default footer (they contained another shop's text and phone number). Sites that already saved their settings keep their own text.
 
 = 1.1.0 =
 * New: sell gift vouchers for Amelia events (one place per voucher, valid on every date of a recurring event). Products of past events are unpublished automatically.

@@ -82,6 +82,8 @@ Branding, in the same settings:
 - **Text colours**: main (service name, code) and accent (labels, message, footer, code frame). The code box is a pale tint of the accent colour; the code switches to dark grey if the main colour is too light to read on it.
 - **Preview the voucher**: opens a sample voucher rendered with the saved settings.
 
+With the bundled background, the title ("Gift Voucher", translated) is drawn in Great Vibes (SIL OFL, `assets/fonts/GreatVibes-OFL.txt`); a custom background is expected to carry its own title. The default message is translatable and the default footer is empty.
+
 ## Development
 
 ```bash
