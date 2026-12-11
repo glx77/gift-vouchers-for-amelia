@@ -53,11 +53,12 @@ class GVFA_Plugin {
 	/**
 	 * Default settings merged with the stored ones.
 	 *
-	 * @return array{validity_months:int, booking_url:string, voucher_attach:int, voucher_message:string, voucher_contact:string}
+	 * @return array{validity_months:int, no_expiry:int, booking_url:string, voucher_attach:int, voucher_message:string, voucher_contact:string}
 	 */
 	public static function get_settings() {
 		$defaults = array(
 			'validity_months' => 6,
+			'no_expiry'       => 0,
 			'booking_url'     => home_url( '/reservation/' ),
 			'voucher_attach'  => 1,
 			'voucher_message' => "Une expérience dédiée à la confiance en soi et à la mise en valeur grâce à un accompagnement personnalisé.\n\nValable {months} mois à compter de la date d'achat.\n\nRéservation en ligne en renseignant le code cadeau lors de la réservation.\n\nBon cadeau non remboursable et non échangeable.",
@@ -81,6 +82,20 @@ class GVFA_Plugin {
 		$settings = self::get_settings();
 
 		return $settings[ $key ] ?? null;
+	}
+
+	/**
+	 * Voucher validity in months, or 0 when vouchers never expire (required
+	 * by law in some places, e.g. Ontario).
+	 *
+	 * @return int
+	 */
+	public static function validity_months() {
+		if ( self::get_setting( 'no_expiry' ) ) {
+			return 0;
+		}
+
+		return max( 1, (int) self::get_setting( 'validity_months' ) );
 	}
 
 	/**
