@@ -14,6 +14,9 @@ class GVFA_Admin {
 	/** @var GVFA_Sync */
 	private $sync;
 
+	/** @var string Hook suffix of the settings page (for asset loading). */
+	private $page_hook = '';
+
 	public function __construct( GVFA_Sync $sync ) {
 		$this->sync = $sync;
 	}
@@ -22,10 +25,47 @@ class GVFA_Admin {
 		add_action( 'admin_menu', array( $this, 'add_menu' ) );
 		add_action( 'admin_post_gvfa_save_settings', array( $this, 'handle_save_settings' ) );
 		add_action( 'admin_post_gvfa_sync', array( $this, 'handle_sync' ) );
+		add_action( 'admin_post_gvfa_preview_voucher', array( $this, 'handle_preview' ) );
+		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
+	}
+
+	/**
+	 * Media library + colour picker, on the settings page only.
+	 *
+	 * @param string $hook Current admin page hook suffix.
+	 */
+	public function enqueue_assets( $hook ) {
+		if ( ! $this->page_hook || $hook !== $this->page_hook ) {
+			return;
+		}
+
+		wp_enqueue_media();
+		wp_enqueue_style( 'wp-color-picker' );
+		wp_enqueue_script( 'wp-color-picker' );
+
+		$i18n = array(
+			'title'  => __( 'Voucher background', 'gift-vouchers-for-amelia' ),
+			'button' => __( 'Use this image', 'gift-vouchers-for-amelia' ),
+		);
+
+		wp_add_inline_script(
+			'wp-color-picker',
+			'jQuery(function($){'
+			. 'var i18n=' . wp_json_encode( $i18n ) . ',frame;'
+			. '$(".gvfa-color").wpColorPicker();'
+			. '$("#gvfa_bg_choose").on("click",function(e){e.preventDefault();'
+			. 'if(!frame){frame=wp.media({title:i18n.title,button:{text:i18n.button},library:{type:["image/jpeg","image/png","image/webp"]},multiple:false});'
+			. 'frame.on("select",function(){var a=frame.state().get("selection").first().toJSON(),u=(a.sizes&&a.sizes.medium)?a.sizes.medium.url:a.url;'
+			. '$("#gvfa_bg_id").val(a.id);$("#gvfa_bg_preview").attr("src",u);$("#gvfa_bg_remove").show();});}'
+			. 'frame.open();});'
+			. '$("#gvfa_bg_remove").on("click",function(e){e.preventDefault();var p=$("#gvfa_bg_preview");'
+			. '$("#gvfa_bg_id").val("0");p.attr("src",p.data("default"));$(this).hide();});'
+			. '});'
+		);
 	}
 
 	public function add_menu() {
-		add_submenu_page(
+		$this->page_hook = (string) add_submenu_page(
 			'woocommerce',
 			__( 'Gift Vouchers', 'gift-vouchers-for-amelia' ),
 			__( 'Gift Vouchers', 'gift-vouchers-for-amelia' ),
@@ -49,6 +89,16 @@ class GVFA_Admin {
 			'voucher_message' => sanitize_textarea_field( wp_unslash( $_POST['voucher_message'] ?? '' ) ),
 			'voucher_contact' => sanitize_textarea_field( wp_unslash( $_POST['voucher_contact'] ?? '' ) ),
 		);
+
+		$bg_id  = absint( wp_unslash( $_POST['voucher_bg_id'] ?? 0 ) );
+		$align  = sanitize_key( wp_unslash( $_POST['voucher_align'] ?? '' ) );
+		$main   = sanitize_hex_color( wp_unslash( $_POST['voucher_color_main'] ?? '' ) );
+		$accent = sanitize_hex_color( wp_unslash( $_POST['voucher_color_accent'] ?? '' ) );
+
+		$settings['voucher_bg_id']        = $bg_id && wp_attachment_is_image( $bg_id ) ? $bg_id : 0;
+		$settings['voucher_align']        = isset( GVFA_Voucher_Image::ZONES[ $align ] ) ? $align : 'right';
+		$settings['voucher_color_main']   = $main ? $main : GVFA_Voucher_Image::DEFAULT_MAIN;
+		$settings['voucher_color_accent'] = $accent ? $accent : GVFA_Voucher_Image::DEFAULT_ACCENT;
 
 		update_option( GVFA_Plugin::OPTION_KEY, $settings );
 
@@ -160,6 +210,8 @@ class GVFA_Admin {
 		echo '<tr><th scope="row"><label for="gvfa_voucher_contact">' . esc_html__( 'Voucher footer / contact', 'gift-vouchers-for-amelia' ) . '</label></th>';
 		echo '<td><textarea name="voucher_contact" id="gvfa_voucher_contact" rows="2" class="large-text">' . esc_textarea( $settings['voucher_contact'] ) . '</textarea></td></tr>';
 
+		$this->render_branding_rows( $settings );
+
 		echo '</tbody></table>';
 		submit_button( __( 'Save settings', 'gift-vouchers-for-amelia' ) );
 		echo '</form>';
@@ -213,6 +265,84 @@ class GVFA_Admin {
 		}
 
 		echo '</div>';
+	}
+
+	/**
+	 * Printable voucher branding: background, text position, colours.
+	 *
+	 * @param array $settings Current settings.
+	 */
+	private function render_branding_rows( $settings ) {
+		$default_url = plugin_dir_url( __DIR__ ) . 'assets/voucher-bg.jpg'; // Plugin root URL (this file is in includes/).
+		$bg_id       = (int) $settings['voucher_bg_id'];
+		$bg_url      = $bg_id ? wp_get_attachment_image_url( $bg_id, 'medium' ) : '';
+
+		echo '<tr><th scope="row">' . esc_html__( 'Voucher background', 'gift-vouchers-for-amelia' ) . '</th><td>'
+			. '<p><img id="gvfa_bg_preview" src="' . esc_url( $bg_url ? $bg_url : $default_url ) . '" data-default="' . esc_url( $default_url ) . '" alt="" style="max-width:300px;height:auto;border:1px solid #dcdcde;"></p>'
+			. '<input type="hidden" name="voucher_bg_id" id="gvfa_bg_id" value="' . esc_attr( (string) $bg_id ) . '">'
+			. '<p><button type="button" class="button" id="gvfa_bg_choose">' . esc_html__( 'Choose an image', 'gift-vouchers-for-amelia' ) . '</button> '
+			. '<button type="button" class="button-link button-link-delete" id="gvfa_bg_remove"' . ( $bg_id ? '' : ' style="display:none;"' ) . '>' . esc_html__( 'Use the default background', 'gift-vouchers-for-amelia' ) . '</button></p>'
+			. '<p class="description">' . esc_html__( 'Your branded design (JPEG, PNG or WebP), landscape, ideally 1500 × 1060 px or larger. Include your logo and title in the image, and leave a clear area for the text: the service name, the gift code, the message and the footer are printed from about 45% of the height downwards.', 'gift-vouchers-for-amelia' ) . '</p>'
+			. '</td></tr>';
+
+		$positions = array(
+			'right'  => __( 'Right (default design)', 'gift-vouchers-for-amelia' ),
+			'center' => __( 'Centre', 'gift-vouchers-for-amelia' ),
+			'left'   => __( 'Left', 'gift-vouchers-for-amelia' ),
+		);
+
+		echo '<tr><th scope="row"><label for="gvfa_voucher_align">' . esc_html__( 'Text position', 'gift-vouchers-for-amelia' ) . '</label></th><td>'
+			. '<select name="voucher_align" id="gvfa_voucher_align">';
+		foreach ( $positions as $value => $label ) {
+			echo '<option value="' . esc_attr( $value ) . '" ' . selected( $settings['voucher_align'], $value, false ) . '>' . esc_html( $label ) . '</option>';
+		}
+		echo '</select><p class="description">' . esc_html__( 'Which part of the image the text is centred in.', 'gift-vouchers-for-amelia' ) . '</p></td></tr>';
+
+		echo '<tr><th scope="row">' . esc_html__( 'Text colours', 'gift-vouchers-for-amelia' ) . '</th><td>'
+			. '<p><label>' . esc_html__( 'Main (service name, code)', 'gift-vouchers-for-amelia' ) . '<br>'
+			. '<input type="text" name="voucher_color_main" class="gvfa-color" value="' . esc_attr( $settings['voucher_color_main'] ) . '" data-default-color="' . esc_attr( GVFA_Voucher_Image::DEFAULT_MAIN ) . '"></label></p>'
+			. '<p><label>' . esc_html__( 'Accent (labels, message, footer, code frame)', 'gift-vouchers-for-amelia' ) . '<br>'
+			. '<input type="text" name="voucher_color_accent" class="gvfa-color" value="' . esc_attr( $settings['voucher_color_accent'] ) . '" data-default-color="' . esc_attr( GVFA_Voucher_Image::DEFAULT_ACCENT ) . '"></label></p>'
+			. '</td></tr>';
+
+		$preview = wp_nonce_url( admin_url( 'admin-post.php?action=gvfa_preview_voucher' ), 'gvfa_preview_voucher' );
+
+		echo '<tr><th scope="row">' . esc_html__( 'Preview', 'gift-vouchers-for-amelia' ) . '</th><td>'
+			. '<a class="button" href="' . esc_url( $preview ) . '" target="_blank" rel="noopener">' . esc_html__( 'Preview the voucher', 'gift-vouchers-for-amelia' ) . '</a>'
+			. '<p class="description">' . esc_html__( 'Shows a sample voucher with the saved settings. Save your changes first.', 'gift-vouchers-for-amelia' ) . '</p>'
+			. '</td></tr>';
+	}
+
+	/**
+	 * Stream a sample voucher image built with the saved settings.
+	 */
+	public function handle_preview() {
+		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+			wp_die( esc_html__( 'Access denied.', 'gift-vouchers-for-amelia' ) );
+		}
+
+		check_admin_referer( 'gvfa_preview_voucher' );
+
+		$months = max( 1, (int) GVFA_Plugin::get_setting( 'validity_months' ) );
+		$file   = ( new GVFA_Voucher_Image() )->generate(
+			array(
+				'prestation'      => __( 'Sample service', 'gift-vouchers-for-amelia' ),
+				'code'            => 'GIFT-ABCD-1234',
+				'months'          => $months,
+				'expires_display' => wp_date( 'd/m/Y', strtotime( "+{$months} months" ) ),
+			)
+		);
+
+		if ( ! $file ) {
+			wp_die( esc_html__( 'The voucher could not be generated. The PHP GD extension (with FreeType) is required, and the background must be a valid JPEG, PNG or WebP image.', 'gift-vouchers-for-amelia' ) );
+		}
+
+		nocache_headers();
+		header( 'Content-Type: image/jpeg' );
+		header( 'Content-Length: ' . filesize( $file ) );
+		readfile( $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_readfile -- streaming a generated image to the browser.
+		wp_delete_file( $file );
+		exit;
 	}
 
 	/**

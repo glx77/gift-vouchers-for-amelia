@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Gift Vouchers for Amelia 1.1.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/gift-vouchers-for-"
 "amelia\n"
-"POT-Creation-Date: 2026-12-11T09:42:57+00:00\n"
+"POT-Creation-Date: 2026-12-11T09:46:06+00:00\n"
 "Language: fr_FR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -34,24 +34,32 @@ msgstr ""
 msgid "Glow with Lilou"
 msgstr ""
 
-#: includes/class-gvfa-admin.php:30 includes/class-gvfa-admin.php:31
-#: includes/class-gvfa-admin.php:106 includes/class-gvfa-plugin.php:111
-#: includes/class-gvfa-plugin.php:123 includes/class-gvfa-sync.php:343
+#: includes/class-gvfa-admin.php:47 includes/class-gvfa-admin.php:280
+msgid "Voucher background"
+msgstr "Fond du bon"
+
+#: includes/class-gvfa-admin.php:48
+msgid "Use this image"
+msgstr "Utiliser cette image"
+
+#: includes/class-gvfa-admin.php:70 includes/class-gvfa-admin.php:71
+#: includes/class-gvfa-admin.php:156 includes/class-gvfa-plugin.php:116
+#: includes/class-gvfa-plugin.php:128 includes/class-gvfa-sync.php:343
 #: includes/class-gvfa-vouchers.php:434
 msgid "Gift Vouchers"
 msgstr "Bons cadeaux"
 
-#: includes/class-gvfa-admin.php:40 includes/class-gvfa-admin.php:60
-#: includes/class-gvfa-admin.php:95
+#: includes/class-gvfa-admin.php:80 includes/class-gvfa-admin.php:110
+#: includes/class-gvfa-admin.php:145 includes/class-gvfa-admin.php:321
 msgid "Access denied."
 msgstr "Accès refusé."
 
-#: includes/class-gvfa-admin.php:109
+#: includes/class-gvfa-admin.php:159
 msgid "Settings saved."
 msgstr "Réglages enregistrés."
 
 #. translators: 1: created count, 2: updated count, 3: drafted count, 4: total services and events.
-#: includes/class-gvfa-admin.php:119
+#: includes/class-gvfa-admin.php:169
 msgid ""
 "Sync complete: <strong>%1$d</strong> created, <strong>%2$d</strong> updated, "
 "<strong>%3$d</strong> set to draft (out of %4$d services and events)."
@@ -60,7 +68,7 @@ msgstr ""
 "strong> mis à jour, <strong>%3$d</strong> passé(s) en brouillon (sur %4$d "
 "services et événements)."
 
-#: includes/class-gvfa-admin.php:134
+#: includes/class-gvfa-admin.php:184
 msgid ""
 "The Amelia tables were not found. The plugin will not be able to generate "
 "coupons."
@@ -68,57 +76,57 @@ msgstr ""
 "Les tables Amelia sont introuvables. Le plugin ne pourra pas générer de "
 "coupons."
 
-#: includes/class-gvfa-admin.php:138
+#: includes/class-gvfa-admin.php:188
 msgid "Settings"
 msgstr "Réglages"
 
-#: includes/class-gvfa-admin.php:144
+#: includes/class-gvfa-admin.php:194
 msgid "Validity duration (months)"
 msgstr "Durée de validité (mois)"
 
-#: includes/class-gvfa-admin.php:146
+#: includes/class-gvfa-admin.php:196
 msgid "How long a voucher stays valid after purchase (default: 6 months)."
 msgstr "Durée de validité d’un bon après l’achat (par défaut : 6 mois)."
 
-#: includes/class-gvfa-admin.php:148
+#: includes/class-gvfa-admin.php:198
 msgid "Booking page"
 msgstr "Page de réservation"
 
-#: includes/class-gvfa-admin.php:150
+#: includes/class-gvfa-admin.php:200
 msgid ""
 "Link included in the email so the customer can book and enter their code."
 msgstr ""
 "Lien inclus dans l’email pour que le client réserve et saisisse son code."
 
-#: includes/class-gvfa-admin.php:152
+#: includes/class-gvfa-admin.php:202
 msgid "Printable voucher"
 msgstr "Bon imprimable"
 
-#: includes/class-gvfa-admin.php:154
+#: includes/class-gvfa-admin.php:204
 msgid "Attach a printable gift voucher (image) to the buyer email."
 msgstr "Joindre un bon cadeau imprimable (image) à l’e-mail de l’acheteur."
 
-#: includes/class-gvfa-admin.php:156
+#: includes/class-gvfa-admin.php:206
 msgid "Voucher message"
 msgstr "Message du bon"
 
-#: includes/class-gvfa-admin.php:158
+#: includes/class-gvfa-admin.php:208
 msgid "Text printed on the voucher. Use {months} for the validity duration."
 msgstr "Texte imprimé sur le bon. Utilisez {months} pour la durée de validité."
 
-#: includes/class-gvfa-admin.php:160
+#: includes/class-gvfa-admin.php:210
 msgid "Voucher footer / contact"
 msgstr "Pied de page / contact du bon"
 
-#: includes/class-gvfa-admin.php:164
+#: includes/class-gvfa-admin.php:216
 msgid "Save settings"
 msgstr "Enregistrer les réglages"
 
-#: includes/class-gvfa-admin.php:170
+#: includes/class-gvfa-admin.php:222
 msgid "Services and events to offer as gift vouchers"
 msgstr "Services et événements à proposer en bon cadeau"
 
-#: includes/class-gvfa-admin.php:172
+#: includes/class-gvfa-admin.php:224
 msgid ""
 "Tick the services and events you want to sell as gift vouchers. A virtual "
 "WooCommerce product (name + price) is created and published for each checked "
@@ -132,32 +140,32 @@ msgstr ""
 "un élément déjà publié repasse son produit en <strong>brouillon</strong> "
 "(retiré de la boutique mais conservé — re-cocher le republie)."
 
-#: includes/class-gvfa-admin.php:174
+#: includes/class-gvfa-admin.php:226
 msgid "Published gift voucher products:"
 msgstr "Produits bon cadeau publiés :"
 
-#: includes/class-gvfa-admin.php:180 includes/class-gvfa-sync.php:175
+#: includes/class-gvfa-admin.php:232 includes/class-gvfa-sync.php:175
 msgid "No visible Amelia service or upcoming event found."
 msgstr "Aucun service Amelia visible ni événement à venir trouvé."
 
-#: includes/class-gvfa-admin.php:186
+#: includes/class-gvfa-admin.php:238
 msgid "Services"
 msgstr "Services"
 
-#: includes/class-gvfa-admin.php:189 includes/class-gvfa-vouchers.php:94
+#: includes/class-gvfa-admin.php:241 includes/class-gvfa-vouchers.php:94
 #: includes/class-gvfa-vouchers.php:369
 msgid "Service"
 msgstr "Prestation"
 
-#: includes/class-gvfa-admin.php:191
+#: includes/class-gvfa-admin.php:243
 msgid "No visible Amelia service found."
 msgstr "Aucun service Amelia visible trouvé."
 
-#: includes/class-gvfa-admin.php:194
+#: includes/class-gvfa-admin.php:246
 msgid "Events"
 msgstr "Événements"
 
-#: includes/class-gvfa-admin.php:195
+#: includes/class-gvfa-admin.php:247
 msgid ""
 "Upcoming events only. An event voucher is worth one place (at its price, or "
 "the cheapest ticket with custom pricing) and is valid on every date of a "
@@ -169,47 +177,127 @@ msgstr ""
 "valable sur toutes les dates d’un événement récurrent. Les produits des "
 "événements terminés passent en brouillon au prochain enregistrement."
 
-#: includes/class-gvfa-admin.php:198
+#: includes/class-gvfa-admin.php:250
 msgid "Event"
 msgstr "Événement"
 
-#: includes/class-gvfa-admin.php:200
+#: includes/class-gvfa-admin.php:252
 msgid "No upcoming Amelia event found."
 msgstr "Aucun événement Amelia à venir trouvé."
 
-#: includes/class-gvfa-admin.php:203
+#: includes/class-gvfa-admin.php:255
 msgid "Save selection"
 msgstr "Enregistrer la sélection"
 
-#: includes/class-gvfa-admin.php:212
+#: includes/class-gvfa-admin.php:264
 msgid "Public page:"
 msgstr "Page publique :"
 
-#: includes/class-gvfa-admin.php:231
+#: includes/class-gvfa-admin.php:283
+msgid "Choose an image"
+msgstr "Choisir une image"
+
+#: includes/class-gvfa-admin.php:284
+msgid "Use the default background"
+msgstr "Utiliser le fond par défaut"
+
+#: includes/class-gvfa-admin.php:285
+msgid ""
+"Your branded design (JPEG, PNG or WebP), landscape, ideally 1500 × 1060 px "
+"or larger. Include your logo and title in the image, and leave a clear area "
+"for the text: the service name, the gift code, the message and the footer "
+"are printed from about 45% of the height downwards."
+msgstr ""
+"Votre visuel aux couleurs de votre marque (JPEG, PNG ou WebP), au format "
+"paysage, idéalement 1500 × 1060 px ou plus. Intégrez votre logo et votre "
+"titre à l'image, et laissez une zone libre pour le texte : la prestation, le "
+"code cadeau, le message et le pied de page sont imprimés à partir d'environ "
+"45 % de la hauteur."
+
+#: includes/class-gvfa-admin.php:289
+msgid "Right (default design)"
+msgstr "Droite (visuel par défaut)"
+
+#: includes/class-gvfa-admin.php:290
+msgid "Centre"
+msgstr "Centre"
+
+#: includes/class-gvfa-admin.php:291
+msgid "Left"
+msgstr "Gauche"
+
+#: includes/class-gvfa-admin.php:294
+msgid "Text position"
+msgstr "Position du texte"
+
+#: includes/class-gvfa-admin.php:299
+msgid "Which part of the image the text is centred in."
+msgstr "Partie de l'image dans laquelle le texte est centré."
+
+#: includes/class-gvfa-admin.php:301
+msgid "Text colours"
+msgstr "Couleurs du texte"
+
+#: includes/class-gvfa-admin.php:302
+msgid "Main (service name, code)"
+msgstr "Principale (prestation, code)"
+
+#: includes/class-gvfa-admin.php:304
+msgid "Accent (labels, message, footer, code frame)"
+msgstr "Accent (libellés, message, pied de page, cadre du code)"
+
+#: includes/class-gvfa-admin.php:310
+msgid "Preview"
+msgstr "Aperçu"
+
+#: includes/class-gvfa-admin.php:311
+msgid "Preview the voucher"
+msgstr "Prévisualiser le bon"
+
+#: includes/class-gvfa-admin.php:312
+msgid ""
+"Shows a sample voucher with the saved settings. Save your changes first."
+msgstr ""
+"Affiche un bon d'exemple avec les réglages enregistrés. Enregistrez d'abord "
+"vos modifications."
+
+#: includes/class-gvfa-admin.php:329
+msgid "Sample service"
+msgstr "Prestation d'exemple"
+
+#: includes/class-gvfa-admin.php:337
+msgid ""
+"The voucher could not be generated. The PHP GD extension (with FreeType) is "
+"required, and the background must be a valid JPEG, PNG or WebP image."
+msgstr ""
+"Le bon n'a pas pu être généré. L'extension PHP GD (avec FreeType) est "
+"requise, et le fond doit être une image JPEG, PNG ou WebP valide."
+
+#: includes/class-gvfa-admin.php:361
 msgid "Next date"
 msgstr "Prochaine date"
 
-#: includes/class-gvfa-admin.php:232
+#: includes/class-gvfa-admin.php:362
 msgid "Price"
 msgstr "Prix"
 
-#: includes/class-gvfa-admin.php:233
+#: includes/class-gvfa-admin.php:363
 msgid "Current status"
 msgstr "État actuel"
 
-#: includes/class-gvfa-admin.php:239
+#: includes/class-gvfa-admin.php:369
 msgid "Published"
 msgstr "Publié"
 
-#: includes/class-gvfa-admin.php:242
+#: includes/class-gvfa-admin.php:372
 msgid "Draft"
 msgstr "Brouillon"
 
-#: includes/class-gvfa-admin.php:245
+#: includes/class-gvfa-admin.php:375
 msgid "Not created"
 msgstr "Non créé"
 
-#: includes/class-gvfa-plugin.php:139
+#: includes/class-gvfa-plugin.php:144
 msgid ""
 "<strong>Gift Vouchers for Amelia</strong> requires WooCommerce to be active."
 msgstr ""
@@ -230,11 +318,11 @@ msgid "Failed to save the product for #%1$d (%2$s)."
 msgstr "Échec de l’enregistrement du produit pour #%1$d (%2$s)."
 
 #. translators: %s: service or event name, printed on the voucher.
-#: includes/class-gvfa-voucher-image.php:65
+#: includes/class-gvfa-voucher-image.php:97
 msgid "Service: %s"
 msgstr "Prestation : %s"
 
-#: includes/class-gvfa-voucher-image.php:67
+#: includes/class-gvfa-voucher-image.php:99
 msgid "GIFT CODE"
 msgstr "CODE CADEAU"
 

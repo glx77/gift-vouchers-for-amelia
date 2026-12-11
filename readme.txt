@@ -40,6 +40,10 @@ The recipient books the service or event in Amelia and enters the code: it cover
 
 == Frequently Asked Questions ==
 
+= Can I use my own branded voucher design? =
+
+Yes. Under **WooCommerce → Gift Vouchers**, choose your own background image from the media library, then pick the text position (left, centre or right) and the text colours. Use **Preview the voucher** to check the result. Your design should include your logo and title and leave a clear area for the text (service name, gift code, message and footer), which starts at about 45% of the image height.
+
 = What happens if I buy two different services? =
 
 One distinct code is generated per service (and per quantity unit), each restricted to its own service. An Amelia coupon is consumed by a single booking, so you need one code per service to gift.
@@ -62,6 +66,10 @@ No. Only the plugin's own option is removed. Products, the vouchers page and gen
 2. The email a buyer receives, containing the gift code.
 
 == Changelog ==
+
+= Unreleased =
+* New: custom printable voucher branding: your own background image, text position and text colours, with a preview button.
+* Fix: the "Service" and "Gift code" labels on the printable voucher are now translatable (they were always in French).
 
 = 1.1.0 =
 * New: sell gift vouchers for Amelia events (one place per voucher, valid on every date of a recurring event). Products of past events are unpublished automatically.

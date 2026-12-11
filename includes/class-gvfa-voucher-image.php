@@ -18,6 +18,23 @@ class GVFA_Voucher_Image {
 	/** @var int Reference background height. */
 	const REF_H = 1056;
 
+	/** Default text colours (match the bundled gold background). */
+	const DEFAULT_MAIN   = '#372d19';
+	const DEFAULT_ACCENT = '#a88026';
+
+	/**
+	 * Text area per alignment setting: horizontal centre and max width, as
+	 * ratios of the image width. "right" fits the bundled background (the
+	 * bow takes the left side).
+	 *
+	 * @var array<string,array{0:float,1:float}>
+	 */
+	const ZONES = array(
+		'left'   => array( 0.3854, 0.571 ),
+		'center' => array( 0.5, 0.8 ),
+		'right'  => array( 0.6146, 0.571 ),
+	);
+
 	/**
 	 * Generate the voucher image for one code.
 	 *
@@ -30,7 +47,7 @@ class GVFA_Voucher_Image {
 		}
 
 		$assets = dirname( __DIR__ ) . '/assets/';
-		$bg     = apply_filters( 'gvfa_voucher_background', $assets . 'voucher-bg.jpg' );
+		$bg     = apply_filters( 'gvfa_voucher_background', self::background_file() );
 
 		if ( ! is_string( $bg ) || ! is_file( $bg ) ) {
 			return null;
@@ -46,16 +63,31 @@ class GVFA_Voucher_Image {
 		$h = imagesy( $img );
 		$k = $h / self::REF_H; // uniform scale factor from the reference layout.
 
-		$dark  = imagecolorallocate( $img, 55, 45, 25 );
-		$gold  = imagecolorallocate( $img, 168, 128, 38 );
-		$boxbg = imagecolorallocate( $img, 248, 242, 222 );
+		// Text colours from the settings. The code box is a pale tint of the
+		// accent colour; the code itself stays dark enough to read on it.
+		$main_rgb   = self::hex_to_rgb( (string) GVFA_Plugin::get_setting( 'voucher_color_main' ), self::DEFAULT_MAIN );
+		$accent_rgb = self::hex_to_rgb( (string) GVFA_Plugin::get_setting( 'voucher_color_accent' ), self::DEFAULT_ACCENT );
+		$box_rgb    = array_map(
+			function ( $c ) {
+				return (int) round( 255 - ( 255 - $c ) * 0.12 );
+			},
+			$accent_rgb
+		);
+		$code_rgb   = self::luminance( $main_rgb ) > 0.6 ? array( 34, 34, 34 ) : $main_rgb;
+
+		$dark  = imagecolorallocate( $img, $main_rgb[0], $main_rgb[1], $main_rgb[2] );
+		$gold  = imagecolorallocate( $img, $accent_rgb[0], $accent_rgb[1], $accent_rgb[2] );
+		$boxbg = imagecolorallocate( $img, $box_rgb[0], $box_rgb[1], $box_rgb[2] );
+		$codec = imagecolorallocate( $img, $code_rgb[0], $code_rgb[1], $code_rgb[2] );
 
 		$fb = $assets . 'fonts/Poppins-Bold.ttf';
 		$fs = $assets . 'fonts/Poppins-SemiBold.ttf';
 		$fm = $assets . 'fonts/Poppins-Medium.ttf';
 
-		$cx   = (int) ( $w * 0.6146 );
-		$maxw = (int) ( $w * 0.571 );
+		$align = (string) GVFA_Plugin::get_setting( 'voucher_align' );
+		$zone  = self::ZONES[ $align ] ?? self::ZONES['right'];
+		$cx    = (int) ( $w * $zone[0] );
+		$maxw  = (int) ( $w * $zone[1] );
 
 		$months = max( 1, (int) ( $data['months'] ?? 6 ) );
 		$expiry = isset( $data['expires_display'] ) ? (string) $data['expires_display'] : '';
@@ -71,7 +103,7 @@ class GVFA_Voucher_Image {
 		$pad  = (int) ( 30 * $k );
 		imagefilledrectangle( $img, (int) ( $cx - $cw / 2 - $pad ), (int) ( $h * 0.519 ), (int) ( $cx + $cw / 2 + $pad ), (int) ( $h * 0.568 ), $boxbg );
 		imagerectangle( $img, (int) ( $cx - $cw / 2 - $pad ), (int) ( $h * 0.519 ), (int) ( $cx + $cw / 2 + $pad ), (int) ( $h * 0.568 ), $gold );
-		$this->center( $img, $fb, 30 * $k, (int) ( $h * 0.555 ), $cx, $dark, $code );
+		$this->center( $img, $fb, 30 * $k, (int) ( $h * 0.555 ), $cx, $codec, $code );
 
 		// --- Message (from settings, {months}/{expiry} placeholders) ---
 		$message = (string) GVFA_Plugin::get_setting( 'voucher_message' );
@@ -135,7 +167,56 @@ class GVFA_Voucher_Image {
 	}
 
 	/**
-	 * Load a JPEG or PNG background into a GD image.
+	 * Background image: the one chosen in the settings, or the bundled one.
+	 *
+	 * @return string Absolute file path.
+	 */
+	public static function background_file() {
+		$default = dirname( __DIR__ ) . '/assets/voucher-bg.jpg';
+		$id      = (int) GVFA_Plugin::get_setting( 'voucher_bg_id' );
+
+		if ( $id && wp_attachment_is_image( $id ) ) {
+			$file = get_attached_file( $id );
+
+			if ( $file && is_file( $file ) ) {
+				return $file;
+			}
+		}
+
+		return $default;
+	}
+
+	/**
+	 * @param string $hex      Colour like #a88026.
+	 * @param string $fallback Used when $hex is invalid.
+	 * @return int[] RGB triplet.
+	 */
+	private static function hex_to_rgb( $hex, $fallback ) {
+		if ( ! preg_match( '/^#([0-9a-f]{3}|[0-9a-f]{6})$/i', $hex ) ) {
+			$hex = $fallback;
+		}
+
+		$hex = ltrim( $hex, '#' );
+
+		if ( 3 === strlen( $hex ) ) {
+			$hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
+		}
+
+		return array_map( 'hexdec', str_split( $hex, 2 ) );
+	}
+
+	/**
+	 * Relative luminance, 0 (black) to 1 (white).
+	 *
+	 * @param int[] $rgb RGB triplet.
+	 * @return float
+	 */
+	private static function luminance( $rgb ) {
+		return ( 0.2126 * $rgb[0] + 0.7152 * $rgb[1] + 0.0722 * $rgb[2] ) / 255;
+	}
+
+	/**
+	 * Load a JPEG, PNG or WebP background into a GD image.
 	 *
 	 * @param string $path Image path.
 	 * @return \GdImage|null
@@ -155,12 +236,31 @@ class GVFA_Voucher_Image {
 			case IMAGETYPE_PNG:
 				$img = @imagecreatefrompng( $path );
 				break;
+			case IMAGETYPE_WEBP:
+				$img = function_exists( 'imagecreatefromwebp' ) ? @imagecreatefromwebp( $path ) : false;
+				break;
 			default:
 				return null;
 		}
 		// phpcs:enable WordPress.PHP.NoSilencedErrors.Discouraged
 
-		return $img ? $img : null;
+		if ( ! $img ) {
+			return null;
+		}
+
+		// The voucher is saved as JPEG: flatten any transparency onto white
+		// (it would otherwise turn black).
+		if ( IMAGETYPE_JPEG !== $info[2] ) {
+			$w    = imagesx( $img );
+			$h    = imagesy( $img );
+			$flat = imagecreatetruecolor( $w, $h );
+			imagefill( $flat, 0, 0, imagecolorallocate( $flat, 255, 255, 255 ) );
+			imagecopy( $flat, $img, 0, 0, 0, 0, $w, $h );
+			imagedestroy( $img );
+			$img = $flat;
+		}
+
+		return $img;
 	}
 
 	/**
