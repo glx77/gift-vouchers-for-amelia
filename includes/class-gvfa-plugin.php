@@ -53,16 +53,31 @@ class GVFA_Plugin {
 	/**
 	 * Default settings merged with the stored ones.
 	 *
-	 * @return array{validity_months:int, no_expiry:int, booking_url:string, voucher_attach:int, voucher_message:string, voucher_contact:string}
+	 * @return array{validity_months:int, no_expiry:int, booking_url:string, voucher_attach:int, voucher_message:string, voucher_contact:string, voucher_bg_id:int, voucher_align:string, voucher_color_main:string, voucher_color_accent:string}
 	 */
 	public static function get_settings() {
 		$defaults = array(
-			'validity_months' => 6,
-			'no_expiry'       => 0,
-			'booking_url'     => home_url( '/reservation/' ),
-			'voucher_attach'  => 1,
-			'voucher_message' => "Une expérience dédiée à la confiance en soi et à la mise en valeur grâce à un accompagnement personnalisé.\n\nValable {months} mois à compter de la date d'achat.\n\nRéservation en ligne en renseignant le code cadeau lors de la réservation.\n\nBon cadeau non remboursable et non échangeable.",
-			'voucher_contact' => "Contact : 07 75 22 49 63\nGlowwithlilou.com",
+			'validity_months'      => 6,
+			'no_expiry'            => 0,
+			'booking_url'          => home_url( '/reservation/' ),
+			'voucher_attach'       => 1,
+			'voucher_message'      => implode(
+				"\n\n",
+				array(
+					__( 'A gift experience, chosen just for you.', 'gift-vouchers-for-amelia' ),
+					/* translators: {months} is a placeholder replaced with the validity duration; keep it as is. */
+					__( 'Valid for {months} months from the date of purchase.', 'gift-vouchers-for-amelia' ),
+					__( 'Book online and enter the gift code when booking.', 'gift-vouchers-for-amelia' ),
+					__( 'This gift voucher is non-refundable and cannot be exchanged for cash.', 'gift-vouchers-for-amelia' ),
+				)
+			),
+			// Shop contact details are site-specific: none by default.
+			'voucher_contact'      => '',
+			// Printable voucher branding (0 = bundled background).
+			'voucher_bg_id'        => 0,
+			'voucher_align'        => 'right',
+			'voucher_color_main'   => GVFA_Voucher_Image::DEFAULT_MAIN,
+			'voucher_color_accent' => GVFA_Voucher_Image::DEFAULT_ACCENT,
 		);
 
 		$stored = get_option( self::OPTION_KEY, array() );
